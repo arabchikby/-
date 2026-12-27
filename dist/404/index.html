@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#020906">
+  <meta name="robots" content="noindex,follow">
+  <title>404 — Страница не найдена | Blank</title>
+  <style>
+    :root{color-scheme:dark;--green:#45ff9a;--muted:#8bbda1}
+    *{box-sizing:border-box}
+    html,body{margin:0;min-height:100%;background:#020906;color:#e5fff0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+    body{min-height:100vh;overflow:hidden}
+    #matrix{position:fixed;inset:0;width:100%;height:100%;opacity:.48}
+    .shade{position:fixed;inset:0;background:radial-gradient(ellipse at center,rgba(1,18,9,.25),rgba(0,4,2,.88) 78%);pointer-events:none}
+    .scanlines{position:fixed;inset:0;pointer-events:none;opacity:.12;background:repeating-linear-gradient(to bottom,transparent 0 3px,rgba(120,255,170,.12) 4px)}
+    main{position:relative;z-index:1;min-height:100vh;display:grid;place-items:center;padding:28px}
+    .panel{width:min(680px,100%);padding:clamp(28px,6vw,58px);border:1px solid rgba(69,255,154,.28);border-radius:18px;background:linear-gradient(145deg,rgba(2,22,12,.88),rgba(1,9,5,.84));box-shadow:0 0 70px rgba(0,255,112,.12),inset 0 0 35px rgba(0,255,112,.035);backdrop-filter:blur(8px);text-align:center;position:relative;overflow:hidden}
+    .panel:before{content:"";position:absolute;left:12%;right:12%;top:0;height:1px;background:linear-gradient(90deg,transparent,var(--green),transparent);box-shadow:0 0 18px var(--green)}
+    .status{display:inline-flex;align-items:center;gap:9px;color:var(--green);font:600 11px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.2em;text-transform:uppercase}
+    .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green);animation:pulse 1.5s infinite}
+    h1{margin:24px 0 4px;color:#dffff0;font:800 clamp(76px,17vw,142px)/.95 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:-.09em;text-shadow:0 0 14px rgba(69,255,154,.48),0 0 45px rgba(69,255,154,.2)}
+    h1 span{color:var(--green)}
+    .title{margin:20px 0 10px;font-size:clamp(20px,4vw,27px);font-weight:650;letter-spacing:.01em}
+    .description{max-width:440px;margin:0 auto;color:#9ab9a6;font-size:14px;line-height:1.8}
+    .terminal{margin:28px auto 30px;padding:15px 18px;max-width:470px;border:1px solid rgba(69,255,154,.16);border-radius:9px;background:rgba(0,0,0,.32);text-align:left;color:#6fbd8d;font:11px/1.9 ui-monospace,SFMono-Regular,Consolas,monospace;overflow:hidden}
+    .terminal div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .terminal b{color:var(--green);font-weight:500}
+    .button{display:inline-flex;align-items:center;justify-content:center;gap:11px;min-height:50px;padding:0 25px;border:1px solid var(--green);border-radius:7px;background:var(--green);color:#031109;text-decoration:none;font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;transition:transform .2s,box-shadow .2s,background .2s}
+    .button:hover{transform:translateY(-2px);background:#75ffb2;box-shadow:0 0 28px rgba(69,255,154,.35)}
+    .button:focus-visible{outline:2px solid #fff;outline-offset:4px}
+    .foot{margin-top:25px;color:#507a60;font:10px ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.12em}
+    @keyframes pulse{50%{opacity:.35;box-shadow:0 0 3px var(--green)}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <canvas id="matrix" aria-hidden="true"></canvas><div class="shade"></div><div class="scanlines"></div>
+  <main>
+    <section class="panel" aria-labelledby="error-title">
+      <div class="status"><i class="dot"></i> SYSTEM MESSAGE // 404</div>
+      <h1 id="error-title">4<span>0</span>4</h1>
+      <p class="title">Похоже, ты заблудился в системе</p>
+      <p class="description">Запрашиваемая страница не найдена или была перемещена. Но выход из цифровой матрицы всегда есть.</p>
+      <div class="terminal" aria-label="Системный журнал">
+        <div><b>&gt;</b> scanning requested route...</div>
+        <div><b>&gt;</b> page reference: <span id="requested-path">/404</span></div>
+        <div><b>&gt;</b> <span id="log-message">ERROR: resource not found</span></div>
+        <div><b>&gt;</b> redirect available: <b>/</b><span class="cursor">_</span></div>
+      </div>
+      <a class="button" href="/" aria-label="Вернуться на главную страницу">← Вернуться на главную</a>
+      <div class="foot">BLANK NETWORK <span aria-hidden="true">•</span> CONNECTION RESTORED</div>
+    </section>
+  </main>
+  <script>
+    (function(){
+      var path=document.getElementById('requested-path');
+      if(path) path.textContent=window.location.pathname || '/404';
+      var canvas=document.getElementById('matrix'),ctx=canvas.getContext('2d');
+      if(!ctx)return;
+      var chars='アイウエオカキクケコサシスセソタチツテトナニヌネノ0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ$+-*/<>[]{}';
+      var font=14,drops=[],width=0,height=0,raf;
+      function resize(){
+        var dpr=Math.min(window.devicePixelRatio||1,2);
+        width=window.innerWidth;height=window.innerHeight;
+        canvas.width=Math.floor(width*dpr);canvas.height=Math.floor(height*dpr);
+        canvas.style.width=width+'px';canvas.style.height=height+'px';
+        ctx.setTransform(dpr,0,0,dpr,0,0);
+        drops=Array(Math.ceil(width/font)).fill(0).map(function(){return Math.random()*-height/font});
+      }
+      function draw(){
+        ctx.fillStyle='rgba(0,7,3,.095)';ctx.fillRect(0,0,width,height);
+        ctx.font=font+'px monospace';
+        for(var i=0;i<drops.length;i++){
+          var char=chars.charAt(Math.floor(Math.random()*chars.length));
+          var y=drops[i]*font;
+          ctx.fillStyle=Math.random()>.975?'#d8ffe7':'#27e879';
+          ctx.fillText(char,i*font,y);
+          if(y>height&&Math.random()>.975)drops[i]=0;
+          drops[i]+=.48+Math.random()*.55;
+        }
+        raf=requestAnimationFrame(draw);
+      }
+      resize();draw();
+      window.addEventListener('resize',resize);
+      document.addEventListener('visibilitychange',function(){if(document.hidden)cancelAnimationFrame(raf);else draw();});
+    })();
+  </script>
+</body>
+</html>
